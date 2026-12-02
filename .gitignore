@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/
+target/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+data/

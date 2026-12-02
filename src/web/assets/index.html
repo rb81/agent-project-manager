@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APM — Agent Project Manager</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Loading view -->
+    <div id="view-loading" class="auth-shell">
+      <div class="auth-card auth-loading">
+        <div class="brand-mark" aria-hidden="true">APM</div>
+        <p class="muted">Connecting to APM server…</p>
+      </div>
+    </div>
+
+    <!-- First-visit setup view -->
+    <main id="view-setup" class="auth-shell hidden" aria-labelledby="setup-title">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-badge">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>APM</span>
+          </div>
+          <h1 id="setup-title">Create admin account</h1>
+          <p class="muted">Set credentials for this APM Web UI instance. Passwords are salted and hashed locally in SQLite.</p>
+        </div>
+        <form id="form-setup" class="stack" novalidate>
+          <div class="field">
+            <label for="setup-username">Username</label>
+            <input id="setup-username" name="username" type="text" autocomplete="username" placeholder="admin" value="admin" required maxlength="64">
+          </div>
+          <div class="field">
+            <label for="setup-password">Password</label>
+            <input id="setup-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8">
+          </div>
+          <div class="field">
+            <label for="setup-confirm">Confirm password</label>
+            <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required minlength="8">
+          </div>
+          <div id="setup-error" class="inline-alert error hidden" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-full" id="setup-submit">Create account &amp; enter</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Login view -->
+    <main id="view-login" class="auth-shell hidden" aria-labelledby="login-title">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-badge">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>APM</span>
+          </div>
+          <h1 id="login-title">Sign in to APM</h1>
+          <p class="muted">Manage projects, inspect briefs and plans, and track agent execution.</p>
+        </div>
+        <form id="form-login" class="stack" novalidate>
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="admin" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div id="login-error" class="inline-alert error hidden" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-full" id="login-submit">Sign in</button>
+        </form>
+        <p class="auth-footnote muted">Forgot credentials? Run <code>apm reset-admin</code> on the host or inside the container.</p>
+      </div>
+    </main>
+
+    <!-- Main authenticated workspace -->
+    <div id="view-workspace" class="workspace-shell hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-sidebar-toggle" class="icon-btn mobile-only" type="button" aria-label="Toggle project list" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="brand-lockup">
+            <span class="brand-logo" aria-hidden="true">APM</span>
+            <span class="brand-name">Agent Project Manager</span>
+          </div>
+          <span id="live-pill" class="live-pill connecting" title="Live event stream status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-label">Connecting</span>
+          </span>
+        </div>
+
+        <div class="topbar-center">
+          <label class="search-wrap" for="project-search">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="project-search" type="search" placeholder="Filter projects by name or path…" autocomplete="off">
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </label>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-import" class="btn btn-ghost" type="button">Import</button>
+          <button id="btn-export-all" class="btn btn-ghost" type="button">Export all</button>
+          <button id="btn-connect" class="btn btn-secondary" type="button">MCP endpoint</button>
+
+          <div class="popover-anchor">
+            <button id="btn-activity" class="icon-btn" type="button" aria-label="Activity notifications" aria-haspopup="true" aria-expanded="false">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="activity-badge" class="badge-dot hidden" aria-hidden="true"></span>
+            </button>
+            <div id="activity-popover" class="popover hidden" role="region" aria-label="Recent activity">
+              <div class="popover-head">
+                <span>Live activity</span>
+                <button id="btn-clear-activity" class="link-btn" type="button">Clear</button>
+              </div>
+              <div id="activity-list" class="activity-list">
+                <p class="muted empty-mini">Events appear here in real time while the UI is open.</p>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-theme" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+
+          <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <button id="btn-logout" class="btn btn-ghost" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <aside id="sidebar" class="sidebar" aria-label="Projects">
+          <div class="segmented" role="tablist" aria-label="Project status filter">
+            <button type="button" role="tab" class="seg-btn active" data-tab="active" aria-selected="true">
+              Active <span id="count-active" class="count-pill">0</span>
+            </button>
+            <button type="button" role="tab" class="seg-btn" data-tab="archived" aria-selected="false">
+              Archived <span id="count-archived" class="count-pill">0</span>
+            </button>
+            <button type="button" role="tab" class="seg-btn" data-tab="trash" aria-selected="false">
+              Trash <span id="count-trash" class="count-pill">0</span>
+            </button>
+          </div>
+          <nav id="project-list" class="project-list" aria-label="Project list"></nav>
+        </aside>
+
+        <main id="canvas" class="canvas" tabindex="-1">
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-card">
+              <h2 id="empty-title">No active projects yet</h2>
+              <p id="empty-detail" class="muted">Point your coding agent at this server's MCP endpoint and ask it to start a project for your workspace folder.</p>
+              <div class="endpoint-box" id="empty-endpoint-box">
+                <code id="empty-endpoint-url"></code>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-empty-endpoint">Copy URL</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="project-detail" class="project-detail hidden"></div>
+        </main>
+
+        <aside id="inspector" class="inspector hidden" aria-label="Task inspector"></aside>
+      </div>
+    </div>
+
+    <!-- Modal backdrop -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="modal-title"></h2>
+          <button type="button" class="icon-btn" id="modal-close" aria-label="Close dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-foot" class="modal-foot"></div>
+      </div>
+    </div>
+
+    <!-- Live toast stack -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+services:
+  apm:
+    build: .
+    image: ${APM_IMAGE:-apm:latest}
+    container_name: apm
+    restart: always
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APM_BIND: 0.0.0.0
+      APM_PORT: 39271
+      APM_DB_PATH: /data/apm.db
+    ports:
+      - "${APM_HOST_BIND:-127.0.0.1}:${APM_PORT:-39271}:39271"
+    volumes:
+      - apm-data:/data
+
+volumes:
+  apm-data:
